@@ -1,6 +1,6 @@
 # SpireZero OS — Documento maestro
 
-> **Estado:** borrador v0.3 · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
+> **Estado:** borrador v0.4 · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
 >
 > Este documento es la referencia única del proyecto: qué es SpireZero, qué incluye, cómo se
 > construye, en qué orden y qué falta por decidir. Si algo del repositorio contradice este
@@ -186,10 +186,18 @@ ventanas maximizadas no la tapen, Wayland usa un protocolo propio de barras y pa
 
 | Camino | Cómo | A favor | En contra |
 |---|---|---|---|
-| **A. Electron + reglas de Wayfire** (recomendado para empezar) | Reglas de ventana de Wayfire para fijar el dock (siempre encima, en todos los escritorios, sin decoraciones) + el modo "ocultar automáticamente" que ya tiene SurfBar | Se reutiliza el 100 % de SurfBar; más rápido de tener funcionando | Las ventanas maximizadas pueden tapar el dock si no se oculta solo; hay que medir el consumo |
+| **A. Electron + reglas de Wayfire** ✅ **elegido** | Reglas de ventana de Wayfire para fijar el dock (siempre encima, en todos los escritorios, sin decoraciones) + el modo "ocultar automáticamente" que ya tiene SurfBar | Se reutiliza el 100 % de SurfBar; más rápido de tener funcionando | Las ventanas maximizadas pueden tapar el dock si no se oculta solo; hay que medir el consumo |
 | **B. Interfaz nativa en Quickshell** | Dock y panel en QML con layer-shell (Quickshell ya está en la base). `core.js` se ejecuta en el motor JavaScript de QML | Integración perfecta y consumo mínimo | Hay que reescribir la interfaz; dos versiones de SurfBar que mantener |
 
-**Recomendación:** empezar por **A** y pasar a **B** solo si A no cumple los requisitos de 5.4.
+**Decisión (12/12/2026): camino A.** El camino B queda como plan de respaldo si A no cumple los requisitos de 5.4.
+
+**Plan de trabajo del camino A:**
+
+1. `platform/linux.js` + `helper-linux`: mismo protocolo JSON por líneas que `helper.ps1`; implementar las funciones de la tabla en este orden: volumen/micrófono → Wi-Fi/Bluetooth/brillo → música → ventanas (IPC de Wayfire) → bandeja, USB, papelera, inicio, procesos.
+2. `npm run dist:linux` con `electron-builder --linux dir`.
+3. Reglas de Wayfire para el dock (siempre encima, todos los escritorios, sin decoraciones) y atajo Super → Inicio de SurfBar.
+4. Medir CPU/RAM en reposo y el impacto en juegos; ajustar.
+5. Empaquetar `spirezero-surfbar` y activarlo por defecto.
 
 **Empaquetado:** `spirezero-surfbar` con su propio Electron (`electron-builder --linux dir`),
 porque el `electron` de Arch va por la versión 44 y SurfBar usa la 33. Se activa por defecto
@@ -491,7 +499,7 @@ repositorio Git (están en `.gitignore`).
 
 | # | Pregunta | Opciones | Necesaria para |
 |---|---|---|---|
-| 1 | ¿Camino para SurfBar en Linux? | A: Electron + Wayfire (recomendado) / B: Quickshell | Fase 3 |
+| 1 | ~~¿Camino para SurfBar en Linux?~~ | **Decidido: A (Electron + Wayfire)** | Fase 3 |
 | 2 | ¿Repositorio de paquetes propio dónde? | GitHub Releases, servidor propio, mirror | Fase 1 |
 | 3 | ¿Kernel adicional de rendimiento? | Solo `linux-zen` / añadir uno con BORE | Fase 4 |
 | 4 | ¿Paquetes `x86-64-v3`? | Sí, con detección / no | Fase 4 |
