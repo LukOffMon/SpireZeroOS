@@ -13,4 +13,4 @@ Referencia única: `docs/SpireZero.md`.
 - Licencia GPLv3 para el código propio.
 
 ## Pendiente
-- Definir qué es Surf Bar (docs/SpireZero.md §5).
+- Llevar SurfBar a Linux: `helper-linux` con el mismo protocolo que `helper.ps1` (docs/SpireZero.md §5.3). Código de SurfBar: github.com/LukOffMon/LKMLPR/tree/main/surfbar

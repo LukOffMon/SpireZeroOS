@@ -7,7 +7,7 @@ software y de videojuegos**. Viene lista desde el primer arranque:
 
 - máximo rendimiento;
 - herramientas de programación y de juego ya instaladas;
-- **Surf Bar** activa por defecto;
+- **[SurfBar](https://lukoffmon.github.io/LKMLPR/surfbar/)** como barra de tareas por defecto;
 - GitHub, Firefox y Claude integrados, sin configuración extra.
 
 > 🚧 **Estado:** fase 0 (fundación). Todavía no hay ISO descargable.

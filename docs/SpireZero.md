@@ -1,6 +1,6 @@
 # SpireZero OS — Documento maestro
 
-> **Estado:** borrador v0.2 · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
+> **Estado:** borrador v0.3 · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
 >
 > Este documento es la referencia única del proyecto: qué es SpireZero, qué incluye, cómo se
 > construye, en qué orden y qué falta por decidir. Si algo del repositorio contradice este
@@ -14,7 +14,7 @@
 2. [Visión, misión y principios](#2-visión-misión-y-principios)
 3. [Para quién es](#3-para-quién-es)
 4. [La base del sistema](#4-la-base-del-sistema)
-5. [Surf Bar](#5-surf-bar)
+5. [SurfBar](#5-surfbar)
 6. [Desarrollo de software](#6-desarrollo-de-software)
 7. [Desarrollo de videojuegos](#7-desarrollo-de-videojuegos)
 8. [GitHub, Firefox y Claude](#8-github-firefox-y-claude)
@@ -41,7 +41,7 @@
 | **Tipo** | Distribución Linux de escritorio, actualización continua (*rolling release*) |
 | **Base** | Arch Linux, construida con `archiso` |
 | **Kernel** | `linux-zen` (baja latencia) |
-| **Escritorio** | Wayland: Wayfire (compositor) + Quickshell (interfaz) + **Surf Bar** |
+| **Escritorio** | Wayland: Wayfire (compositor) + Quickshell (interfaz) + **SurfBar** |
 | **Instalador** | Calamares con perfiles de instalación |
 | **Sistema de archivos** | Btrfs con snapshots automáticos (Snapper + grub-btrfs) |
 | **Arquitectura** | x86-64 (UEFI y BIOS, Secure Boot) |
@@ -83,7 +83,7 @@ un desarrollador de software o de videojuegos necesita, con decisiones razonable
 | **Creador de juegos indie** | Motor, arte 2D/3D, audio, pruebas de rendimiento | Godot, Blender, Krita, LibreSprite, Audacity, LMMS, RenderDoc, MangoHud |
 | **Estudiante** | Instalar rápido, aprender sin pelear con el sistema | Perfiles de instalación, asistente de bienvenida, ayuda en español |
 | **Jugador que programa** | Juegos con buen rendimiento + entorno de desarrollo | Steam, Proton, Gamescope, GameMode y las herramientas de desarrollo en el mismo sistema |
-| **Desarrollador con IA** | Asistente de código integrado | Claude Code y la app de Claude con acceso desde Surf Bar |
+| **Desarrollador con IA** | Asistente de código integrado | Claude Code y la app de Claude con acceso desde SurfBar |
 
 **Fuera de alcance (por ahora):** servidores, equipos ARM, equipos de 32 bits y sistemas
 de producción empresariales.
@@ -117,32 +117,95 @@ módulos NVIDIA, para pantallas negras), más *arrancar desde el disco*, *reinic
 
 ---
 
-## 5. Surf Bar
+## 5. SurfBar
 
-Surf Bar viene **instalada, activa y anclada** desde el primer inicio de sesión. Es la seña
-de identidad de SpireZero.
+**SurfBar** es la barra de tareas de SpireZero: viene **instalada, activa y anclada** desde el
+primer inicio de sesión y reemplaza a la barra del escritorio. Es un proyecto propio
+(LKM'r Company) que hoy existe para Windows 10/11 (versión 1.9.0):
 
-> ⚠️ **Por definir.** Todavía no está decidido qué es exactamente Surf Bar. Esta sección recoge
-> los requisitos que debe cumplir sea cual sea su forma final.
+- **Web:** <https://lukoffmon.github.io/LKMLPR/surfbar/>
+- **Código:** <https://github.com/LukOffMon/LKMLPR/tree/main/surfbar>
 
-**Requisitos mínimos:**
+### 5.1 Qué hace
 
-- Se integra con Quickshell y Wayfire: se ve nativa, respeta los colores del tema (`matugen`)
-  y no deja huecos ni duplica la barra del sistema.
-- Abre en un clic: terminal, editor, navegador, Claude, GitHub y el centro de bienvenida.
-- No consume CPU en reposo (objetivo: < 1 % en un equipo medio) y no afecta a los FPS en juegos
-  a pantalla completa (se oculta o se congela con Gamescope / GameMode).
-- Configurable desde los ajustes del sistema, sin editar archivos.
-- Empaquetada como `spirezero-surfbar` y activada por defecto en `/etc/skel`.
+| Función | Detalle |
+|---|---|
+| **Dock de apps** | Magnificación estilo Mac, puntos de apps abiertas, lista de ventanas, atajos Ctrl+Alt+1…9 |
+| **Búsqueda que entiende lo que le dices** | «ponlo rosa», «volumen 30», «hora en tokio», «wifi off». Intérprete local en español e inglés, sin nube ni cuentas |
+| **Respuestas al escribir** | Cuentas, conversiones (40+ monedas, unidades), zonas horarias, fechas, contraseñas, UUID, Base64 |
+| **Apps y archivos** | Encuentra apps con unas letras («vsc») y archivos con vista previa |
+| **Inicio propio** | Con la tecla Super (en Windows, la tecla Windows): apps ancladas, todas las apps, recientes y energía |
+| **Interruptores rápidos** | Wi-Fi, Bluetooth, modo avión, micrófono, silencio, modo oscuro, brillo |
+| **51 widgets** | Reloj, clima, rendimiento, red, batería, calendario, notas, tareas, pomodoro, portapapeles… |
+| **24 gadgets de escritorio** | Relojes, notas adhesivas, monitor del sistema, reproductor… |
+| **Liquid** | Reproductor de música integrado; controla también la app que esté sonando |
+| **Productividad** | Calendario (importa `.ics`), tareas, recordatorios, cronómetro, historial del portapapeles |
+| **Accesibilidad** | Texto grande, alto contraste, foco visible y todos los atajos |
 
-**Preguntas que hay que responder:**
+### 5.2 Cómo está hecha
 
-1. ¿Es una barra de tareas, un lanzador, una barra de búsqueda/navegación web o una mezcla?
-2. ¿Es un proyecto propio o de terceros? ¿Con qué licencia?
-3. ¿Dónde vive: arriba, abajo, lateral, flotante?
-4. ¿Qué módulos trae (reloj, red, audio, recursos, notificaciones, accesos directos, búsqueda)?
+- **Electron 33** (`app/`). La interfaz (`src/renderer/`) no tiene dependencias.
+- **Intérprete** (`src/renderer/core.js`): lenguaje natural, cuentas, conversiones y zonas
+  horarias. **No toca la interfaz**, así que funciona igual en Linux.
+- **Capa de plataforma** (`src/platform/index.js`): todas las funciones del sistema pasan por
+  aquí. En Windows llama a `helper.ps1` (C# vía PowerShell) con un protocolo de mensajes JSON
+  por líneas. Ya tiene un camino básico para Linux (lee las apps de los archivos `.desktop` y
+  la red de `/proc`); el resto devuelve "no disponible".
+- **Pruebas:** `npm test` (intérprete, cuentas, fechas, gadgets) y `npm run test:ui` (interfaz).
 
----
+### 5.3 El trabajo: llevar SurfBar a Linux
+
+La clave es escribir **`helper-linux`**, un equivalente de `helper.ps1` que hable el mismo
+protocolo JSON, para que el resto de SurfBar no cambie. Casi todas las herramientas ya están en
+la base del sistema:
+
+| Función de SurfBar | Llamada en `platform/index.js` | En SpireZero se hace con | ¿Ya está en la base? |
+|---|---|---|---|
+| Volumen y silencio | `setVolume`, `setMute` | `wpctl` (PipeWire) | ✔ |
+| Micrófono | `setToggle('mic')` | `wpctl` | ✔ |
+| Wi-Fi y modo avión | `toggles`, `setToggle` | `nmcli` (NetworkManager), `rfkill` | ✔ |
+| Bluetooth | `setToggle('bt')` | `bluetoothctl` | ✔ |
+| Brillo | `brightness`, `setBrightness` | `brightnessctl` | ✔ |
+| Música | `media`, `mediaCmd` | `playerctl` (MPRIS) | ✔ |
+| Ventanas abiertas, cambiar y cerrar | `tick`, `focus`, `closeWindow` | IPC de Wayfire | ✔ (hay que activar el plugin `ipc`) |
+| Lista de apps | `apps` | archivos `.desktop` (ya implementado) | ✔ |
+| Iconos | `icon` | tema de iconos (Papirus) | ✔ |
+| Modo oscuro y color de acento | `setToggle('dark')` | `gsettings` + `matugen` | ✔ |
+| Tecla Super → Inicio | `winKey` | atajo de Wayfire que llama a SurfBar | ✔ |
+| Bandeja del sistema | `trayList`, `trayClick` | StatusNotifierItem (D-Bus) | ✔ |
+| USB: listar y expulsar | `usbList`, `usbEject` | `udisksctl` | ✔ |
+| Papelera | `recycleSize` | `gio trash` | ✔ |
+| Apps al inicio | `startupList`, `startupSet` | `~/.config/autostart` | ✔ |
+| Procesos pesados | `procsTop`, `procsClose` | `/proc` + `kill` | ✔ |
+| Ocultar la barra de Windows | `taskbarPeek` | No aplica: en SpireZero no hay otra barra | — |
+| Limpiar DNS | `flushDns` | `resolvectl flush-caches` | ✔ |
+
+**El reto principal es la posición del dock en Wayland.** Para que una barra quede fija y las
+ventanas maximizadas no la tapen, Wayland usa un protocolo propio de barras y paneles
+(*layer-shell*), y Electron no lo soporta. Hay dos caminos:
+
+| Camino | Cómo | A favor | En contra |
+|---|---|---|---|
+| **A. Electron + reglas de Wayfire** (recomendado para empezar) | Reglas de ventana de Wayfire para fijar el dock (siempre encima, en todos los escritorios, sin decoraciones) + el modo "ocultar automáticamente" que ya tiene SurfBar | Se reutiliza el 100 % de SurfBar; más rápido de tener funcionando | Las ventanas maximizadas pueden tapar el dock si no se oculta solo; hay que medir el consumo |
+| **B. Interfaz nativa en Quickshell** | Dock y panel en QML con layer-shell (Quickshell ya está en la base). `core.js` se ejecuta en el motor JavaScript de QML | Integración perfecta y consumo mínimo | Hay que reescribir la interfaz; dos versiones de SurfBar que mantener |
+
+**Recomendación:** empezar por **A** y pasar a **B** solo si A no cumple los requisitos de 5.4.
+
+**Empaquetado:** `spirezero-surfbar` con su propio Electron (`electron-builder --linux dir`),
+porque el `electron` de Arch va por la versión 44 y SurfBar usa la 33. Se activa por defecto
+desde `/etc/skel` (autoarranque) y la configuración de Wayfire.
+
+### 5.4 Requisitos en SpireZero
+
+- Arranca con la sesión, sin pasos manuales, en menos de 2 segundos.
+- Consumo en reposo: **< 1 % de CPU** y **< 250 MB de RAM** (a medir y ajustar).
+- **No afecta a los juegos:** se oculta y deja de refrescarse con Gamescope o en pantalla completa.
+- Toma los colores del fondo (`matugen`) además de sus propios temas.
+- Sin otra barra al mismo tiempo: la de Quickshell se desactiva cuando SurfBar está activa.
+- Accesos de serie: terminal (Kitty), VS Code, Firefox, Claude, GitHub y la bienvenida de SpireZero.
+- Órdenes extra para desarrolladores: «abre proyecto X», «git status», «docker ps»,
+  «perfil rendimiento», «snapshot ahora».
+- Las pruebas de SurfBar (`npm test`) pasan en Linux, y se añade una prueba del `helper-linux`.
 
 ## 6. Desarrollo de software
 
@@ -214,8 +277,8 @@ con Git y `gh` → publicar en itch.io con `butler`.
 ### Claude
 - **Claude Code** (CLI) se ofrece en la bienvenida (AUR: `claude-code`).
 - La **app de escritorio de Claude** se añade cuando haya un paquete fiable para Linux. Mientras
-  tanto, Surf Bar abre `claude.ai` como app web.
-- Accesos directos a Claude desde Surf Bar y desde la terminal.
+  tanto, SurfBar abre `claude.ai` como app web (Firefox en modo app).
+- Accesos directos a Claude desde SurfBar y desde la terminal.
 
 ---
 
@@ -253,7 +316,7 @@ revertir desde los ajustes.
 ## 10. Primer arranque y bienvenida
 
 ```
-ISO (live) ──► Calamares ──► reinicio ──► SDDM ──► escritorio + Surf Bar
+ISO (live) ──► Calamares ──► reinicio ──► SDDM ──► escritorio + SurfBar
                                                     │
                                                     ▼
                                     Bienvenida (spirezero-welcome)
@@ -266,7 +329,7 @@ ISO (live) ──► Calamares ──► reinicio ──► SDDM ──► escri
                                     7. Snapshot "recién instalado"
 ```
 
-- Se puede cerrar en cualquier momento y volver desde el menú o desde Surf Bar.
+- Se puede cerrar en cualquier momento y volver desde el menú o desde SurfBar.
 - Cada paso explica en una línea qué hace y si se puede deshacer.
 
 ---
@@ -277,7 +340,7 @@ Calamares ofrece perfiles para que la ISO no tenga que instalarlo todo:
 
 | Perfil | Incluye |
 |---|---|
-| **Mínimo** | Base + Surf Bar + Firefox + Git/`gh` |
+| **Mínimo** | Base + SurfBar + Firefox + Git/`gh` |
 | **Dev** | Mínimo + [§6](#6-desarrollo-de-software) |
 | **Gamedev** | Mínimo + [§7](#7-desarrollo-de-videojuegos) + gaming |
 | **Completo** (por defecto) | Todo lo anterior |
@@ -301,7 +364,7 @@ repositorio `pacman` propio.
 | `spirezero-keyring` | Llaves GPG para firmar los paquetes propios |
 | `spirezero-branding` | Logo, fondos, temas de GRUB, Syslinux, Plymouth y SDDM, `os-release` |
 | `spirezero-shell` | Configuración de Wayfire y Quickshell |
-| `spirezero-surfbar` | Surf Bar ([§5](#5-surf-bar)) |
+| `spirezero-surfbar` | SurfBar para Linux con su Electron, `helper-linux`, autoarranque y reglas de Wayfire ([§5](#5-surfbar)) |
 | `spirezero-settings` | Valores por defecto: `/etc/skel`, `starship`, alias, Firefox `policies.json` |
 | `spirezero-performance` | sysctl, reglas udev, reglas de `ananicy-cpp`, `makepkg.conf` |
 | `spirezero-welcome` | Asistente de bienvenida ([§10](#10-primer-arranque-y-bienvenida)) |
@@ -351,7 +414,7 @@ repositorio Git (están en `.gitignore`).
 - **Nombre:** *Spire* (aguja, cima) + *Zero* (desde cero, sin fricción).
 - **Lema:** *"Arranca, inicia sesión y ponte a crear."*
 - **Elementos:** logo, fondos claro y oscuro, tema de arranque (GRUB / Syslinux / Plymouth),
-  pantalla de SDDM, iconos de Surf Bar.
+  pantalla de SDDM, iconos de SurfBar.
 - **Colores:** por definir. La interfaz toma el color del fondo con `matugen`, así que basta
   con una paleta de marca de 3–4 colores.
 - **Tipografía:** Inter (interfaz) y JetBrains Mono (código), ambas ya incluidas.
@@ -365,7 +428,7 @@ repositorio Git (están en `.gitignore`).
 | **0. Fundación** | Repositorio y plan | Repo, licencia, este documento, listas de paquetes verificadas | ✅ El repo existe y el documento está aprobado |
 | **1. Primera ISO** | Una ISO que arranca e instala | Perfil archiso, `spirezero-branding`, `spirezero-settings` | La ISO arranca en QEMU y en un equipo real e instala con Calamares |
 | **2. Entorno dev** | Perfiles Dev y Gamedev | Metapaquetes, perfiles de Calamares, CI que construye la ISO | Una instalación limpia compila un proyecto Rust y exporta un juego de Godot sin pasos manuales |
-| **3. Surf Bar y bienvenida** | La experiencia SpireZero | `spirezero-surfbar`, `spirezero-welcome` | Un usuario nuevo sube su primer commit a GitHub desde la bienvenida en menos de 10 minutos |
+| **3. SurfBar y bienvenida** | La experiencia SpireZero | `helper-linux`, `spirezero-surfbar`, `spirezero-welcome` | SurfBar arranca con la sesión y cada función de la tabla de §5.3 funciona; un usuario nuevo sube su primer commit a GitHub desde la bienvenida en menos de 10 minutos |
 | **4. Rendimiento** | Ajustes medidos | `spirezero-performance`, informe de pruebas | Cada ajuste tiene una medición antes y después |
 | **5. Versión 1.0** | Lanzamiento público | ISO firmada, web de descarga, guía de instalación | Pasa la matriz de pruebas completa |
 
@@ -398,7 +461,10 @@ repositorio Git (están en `.gitignore`).
 
 ## 17. Licencias
 
-- **Código propio** (scripts, configuración, PKGBUILD, Surf Bar si es propia): **GPLv3**.
+- **Código propio** (scripts, configuración, PKGBUILD): **GPLv3**.
+- **SurfBar:** hoy su `package.json` dice `UNLICENSED` y el repositorio LKMLPR no tiene licencia.
+  Para incluirla en la ISO basta con el permiso de su autor (es el mismo proyecto), pero conviene
+  darle una licencia explícita (ver [§19](#19-decisiones-abiertas)).
 - **Arte y marca:** propuesta **CC BY-SA 4.0** para fondos e iconos. El nombre y el logo de
   SpireZero se reservan como marca, para que nadie pueda publicar otra distro con ellos.
 - **Software de terceros:** cada paquete conserva su licencia. Los paquetes propietarios
@@ -415,7 +481,8 @@ repositorio Git (están en `.gitignore`).
 | Una actualización rompe el sistema | Alto | Snapshots automáticos + arranque desde snapshot |
 | Licencias propietarias | Legal | Revisar cada paquete antes de meterlo en la ISO |
 | Mantener muchos paquetes propios | Tiempo | Upstream primero; solo `spirezero-*` para lo propio |
-| Surf Bar sin definir | Retrasa la fase 3 | Decidirlo antes de terminar la fase 1 |
+| SurfBar en Wayland (Electron sin layer-shell) | El dock queda tapado o se comporta como una ventana | Camino A con reglas de Wayfire + ocultar automáticamente; si no basta, camino B en Quickshell ([§5.3](#53-el-trabajo-llevar-surfbar-a-linux)) |
+| Consumo de Electron | Menos rendimiento en reposo | Medir; congelar SurfBar en juegos; camino B si no cumple |
 | Drivers NVIDIA | Pantallas negras | Modo compatible en el arranque + detección en la bienvenida |
 
 ---
@@ -424,12 +491,14 @@ repositorio Git (están en `.gitignore`).
 
 | # | Pregunta | Opciones | Necesaria para |
 |---|---|---|---|
-| 1 | ¿Qué es Surf Bar y de dónde sale? | Ver [§5](#5-surf-bar) | Fase 3 |
+| 1 | ¿Camino para SurfBar en Linux? | A: Electron + Wayfire (recomendado) / B: Quickshell | Fase 3 |
 | 2 | ¿Repositorio de paquetes propio dónde? | GitHub Releases, servidor propio, mirror | Fase 1 |
 | 3 | ¿Kernel adicional de rendimiento? | Solo `linux-zen` / añadir uno con BORE | Fase 4 |
 | 4 | ¿Paquetes `x86-64-v3`? | Sí, con detección / no | Fase 4 |
 | 5 | ¿Paleta de colores y logo? | — | Fase 1 |
 | 6 | ¿Perfil por defecto del instalador? | Completo (propuesto) / Dev | Fase 2 |
+| 7 | ¿Licencia de SurfBar? | GPLv3 (como SpireZero) / MIT / propietaria con permiso de redistribución | Fase 1 |
+| 8 | ¿El código Linux de SurfBar vive en LKMLPR o en un repo propio? | Mismo repo (`platform/linux.js` + `helper-linux`) / fork | Fase 3 |
 
 ---
 
