@@ -1,0 +1,36 @@
+---
+componentName:  spirezero
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:    normal
+windowSize: 1024px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "SpireZero OS"
+    shortProductName:    "SpireZero"
+    version:             "0.1"
+    shortVersion:        "0.1"
+    versionedName:       "SpireZero OS 0.1"
+    shortVersionedName:  "SpireZero 0.1"
+    bootloaderEntryName: "SpireZero"
+    productUrl:          "https://github.com/LukOffMon/SpireZeroOS"
+    supportUrl:          "https://github.com/LukOffMon/SpireZeroOS/issues"
+    knownIssuesUrl:      "https://github.com/LukOffMon/SpireZeroOS/blob/main/docs/INSTALAR.md#problemas-frecuentes"
+
+images:
+    productLogo:         "logo.svg"
+    productIcon:         "logo.svg"
+    productWelcome:      "logo.svg"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   SidebarBackground:        "#0b1220"
+   SidebarText:              "#e8f1ff"
+   SidebarTextCurrent:       "#ffffff"
+   SidebarBackgroundCurrent: "#3a7bd5"

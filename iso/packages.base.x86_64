@@ -1,6 +1,6 @@
 # === Base del sistema SpireZero ===
 # Arch Linux + linux-zen + Wayland (Wayfire/Quickshell) + gaming.
-# Los paquetes del shell, centro, ajustes, tienda, etc. los aporta packages/spirezero-*.
+# Los extras de AUR (calamares, ckbcomp, yay-bin) van en packages.live.x86_64; el resto, en packages/.
 7zip
 a52dec
 aalib
@@ -55,14 +55,12 @@ ca-certificates-mozilla
 ca-certificates-utils
 cairo
 cairomm-1.16
-calamares
 capitaine-cursors
 cblas
 cdparanoia
 cfitsio
 chromaprint
 cjson
-ckbcomp
 cliphist
 composefs
 coreutils
@@ -806,7 +804,6 @@ python-fonttools
 python-gbinder
 python-gobject
 python-idna
-python-inquirerpy
 python-kiwisolver
 python-matplotlib
 python-numpy
@@ -942,7 +939,6 @@ vulkan-mesa-implicit-layers
 vulkan-radeon
 wavpack
 waydroid
-waydroid-script-git
 wayfire
 wayland
 wayland-protocols
@@ -995,7 +991,6 @@ xvidcore
 xxhash
 xz
 yaml-cpp
-yay-bin
 yyjson
 zbar
 zenity

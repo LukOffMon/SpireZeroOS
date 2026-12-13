@@ -1,0 +1,16 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "Homepage": {
+      "URL": "https://github.com/LukOffMon/SpireZeroOS",
+      "StartPage": "homepage"
+    },
+    "Preferences": {
+      "media.ffmpeg.vaapi.enabled": { "Value": true, "Status": "default" },
+      "devtools.theme": { "Value": "dark", "Status": "default" },
+      "intl.locale.requested": { "Value": "es-ES,es-MX,es", "Status": "default" }
+    }
+  }
+}

@@ -3,6 +3,12 @@
 # Lo que viene del AUR o es muy pesado va en packages/aur-postinstall.txt
 # y se instala desde el asistente de bienvenida, no en la ISO.
 
+# --- Escritorio (hasta que SurfBar funcione en Linux) ---
+wf-shell
+fuzzel
+mako
+swaylock
+
 # --- GitHub ---
 github-cli
 

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpireZero OS · Arranca, inicia sesión y ponte a crear</title>
+<meta name="description" content="SpireZero OS es una distribución Linux basada en Arch para desarrolladores de software y de videojuegos: VS Code, Godot, Blender, Docker, Steam y GitHub listos desde el primer arranque.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="SpireZero OS">
+<meta property="og:description" content="Linux para crear software y videojuegos, listo desde el primer arranque.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="fondo.svg">
+<style>
+:root{
+  --bg:#070c17; --bg2:#0b1220; --panel:#0f1a2e; --panel2:#13213a; --line:#1e3152;
+  --text:#e8f1ff; --muted:#93a4c3; --accent:#3a7bd5; --accent2:#5fd4ff; --ok:#3ddc97; --warn:#ffb84d; --bad:#ff6b81;
+  --radius:16px; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+html[data-tema="claro"]{
+  --bg:#f4f7fc; --bg2:#ffffff; --panel:#ffffff; --panel2:#eef3fb; --line:#d6e0ef;
+  --text:#0b1424; --muted:#4f5f7a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:6px}
+.envoltura{max-width:1180px;margin:0 auto;padding:0 24px}
+.salto{position:absolute;left:-999px}.salto:focus{left:16px;top:16px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;z-index:99}
+
+/* Navegación */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+nav .envoltura{display:flex;align-items:center;gap:20px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.3px}
+.marca img{width:30px;height:30px}
+nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{color:var(--muted);padding:8px 12px;border-radius:10px;font-size:15px}
+nav ul a:hover{color:var(--text);background:var(--panel2);text-decoration:none}
+.boton-icono{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:18px}
+@media (max-width:900px){nav ul{display:none}}
+
+/* Botones */
+.boton{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font-weight:600;border:1px solid transparent;cursor:pointer;font-size:16px;transition:transform .15s,box-shadow .15s}
+.boton:hover{text-decoration:none;transform:translateY(-2px)}
+.primario{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 30px -10px var(--accent)}
+.secundario{background:var(--panel2);color:var(--text);border-color:var(--line)}
+
+/* Portada */
+.portada{position:relative;overflow:hidden;padding:72px 0 90px}
+#cielo{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.portada .envoltura{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+@media (max-width:980px){.portada .envoltura{grid-template-columns:1fr}}
+.insignia{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent2);background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:6px 12px;border-radius:999px}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:18px 0 18px;letter-spacing:-1.5px}
+h1 .degradado{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.portada p.lead{font-size:19px;color:var(--muted);max-width:560px}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.chips li{font-size:14px;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+
+/* Terminal */
+.terminal{background:#060a13;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 30px 80px -30px #000,0 0 0 1px #ffffff08 inset;overflow:hidden;font:14px/1.55 var(--mono);color:#cfe3ff}
+.terminal .barra{display:flex;gap:8px;align-items:center;padding:12px 14px;background:#0c1424;border-bottom:1px solid #1a2840}
+.terminal .barra i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.terminal .barra span{margin-left:auto;color:#6f84a8;font-size:12px}
+#salida{height:340px;overflow:auto;padding:16px;white-space:pre-wrap;word-break:break-word}
+.terminal form{display:flex;gap:8px;padding:10px 16px 16px;align-items:center}
+.terminal input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none}
+.p{color:var(--ok)}.c{color:var(--accent2)}.m{color:#6f84a8}.a{color:var(--warn)}
+.sugerencias{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.sugerencias button{font:12px var(--mono);background:#0f1a2e;color:#9fc3ff;border:1px solid #1e3152;border-radius:8px;padding:4px 8px;cursor:pointer}
+
+/* Secciones */
+section{padding:88px 0}
+.alterna{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.titulo{max-width:720px;margin-bottom:40px}
+.titulo small{color:var(--accent2);font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;margin:10px 0 12px;letter-spacing:-.8px}
+.titulo p{color:var(--muted);font-size:18px;margin:0}
+.rejilla{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.tarjeta{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:border-color .2s,transform .2s}
+.tarjeta:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-3px)}
+.tarjeta .ico{font-size:28px}
+.tarjeta h3{margin:10px 0 6px;font-size:19px}
+.tarjeta p{margin:0;color:var(--muted)}
+
+/* Stack */
+.pestanas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pestanas button{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:999px;cursor:pointer;font:600 14px var(--sans)}
+.pestanas button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.buscador{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.buscador input{flex:1;min-width:240px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 16px;border-radius:12px;font:16px var(--sans)}
+.contador{color:var(--muted);font-size:14px}
+#herramientas{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.herr{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.herr b{display:block}
+.herr code{font:12px var(--mono);color:var(--accent2)}
+.herr span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+
+/* SurfBar */
+.surf{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+@media (max-width:980px){.surf{grid-template-columns:1fr}}
+.escritorio{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:url(fondo.svg) center/cover}
+.caja-surf{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:min(86%,460px);background:color-mix(in srgb,#0b1220 82%,transparent);backdrop-filter:blur(10px);border:1px solid #ffffff22;border-radius:14px;padding:10px 12px;box-shadow:0 20px 50px -20px #000}
+.caja-surf input{width:100%;background:transparent;border:0;outline:none;color:#fff;font:16px var(--sans);padding:6px 4px}
+#respuesta-surf{color:#bcd6ff;font-size:14px;padding:6px 4px 2px;min-height:26px}
+.dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;align-items:flex-end;padding:10px 14px;border-radius:18px;background:#0b122099;backdrop-filter:blur(12px);border:1px solid #ffffff22;height:74px}
+.dock span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#1d2f50,#0f1a2e);transition:width .15s,height .15s,font-size .15s;cursor:default;position:relative}
+.dock span::after{content:"";position:absolute;bottom:-7px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:0}
+.dock span.abierta::after{opacity:.9}
+.pistas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pistas button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;cursor:pointer;font:14px var(--sans)}
+
+/* Tablas */
+.tabla{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.tabla th,.tabla td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.tabla th{background:var(--panel2);font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.tabla code{font:13px var(--mono);color:var(--accent2)}
+.si{color:var(--ok);font-weight:600}.no{color:var(--bad)}.medio{color:var(--warn)}
+.desplaza{overflow-x:auto}
+
+/* Instalar */
+.instalar{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:980px){.instalar{grid-template-columns:1fr}}
+.estado{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin:14px 0}
+.estado .luz{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.pasos{counter-reset:p;list-style:none;padding:0;margin:0}
+.pasos li{counter-increment:p;position:relative;padding:0 0 18px 52px}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700}
+.pasos b{display:block}
+.pasos span{color:var(--muted)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;font:15px var(--sans)}
+.resultado{margin-top:16px;padding:16px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line))}
+.resultado kbd{font:600 13px var(--mono);background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 7px}
+.aviso{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel));padding:12px 16px;border-radius:0 12px 12px 0;color:var(--text);margin-top:16px}
+
+/* Hoja de ruta */
+.ruta{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.fase{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.fase .etq{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.fase.hecha .etq{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.fase.ahora{border-color:var(--accent)}
+.fase.ahora .etq{background:var(--accent);color:#fff}
+.fase h3{margin:10px 0 6px;font-size:17px}
+.fase p{margin:0;color:var(--muted);font-size:14px}
+
+/* Preguntas */
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+
+footer{padding:48px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .envoltura{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+.aparece{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.aparece.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<nav aria-label="Principal">
+  <div class="envoltura">
+    <a class="marca" href="#"><img src="logo.svg" alt="">SpireZero OS</a>
+    <ul>
+      <li><a href="#para-quien">Para quién</a></li>
+      <li><a href="#stack">Herramientas</a></li>
+      <li><a href="#surfbar">SurfBar</a></li>
+      <li><a href="#rendimiento">Rendimiento</a></li>
+      <li><a href="#instalar">Instalar</a></li>
+      <li><a href="#ruta">Hoja de ruta</a></li>
+      <li><a href="https://github.com/LukOffMon/SpireZeroOS">GitHub</a></li>
+    </ul>
+    <button class="boton-icono" id="tema" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro/oscuro">◐</button>
+  </div>
+</nav>
+
+<header class="portada" id="contenido">
+  <canvas id="cielo" aria-hidden="true"></canvas>
+  <div class="envoltura">
+    <div>
+      <span class="insignia"><span class="punto"></span>Versión 0.1 · vista previa</span>
+      <h1>Arranca, inicia sesión<br>y <span class="degradado">ponte a crear.</span></h1>
+      <p class="lead">SpireZero OS es Linux para quienes programan y crean videojuegos. VS Code, Godot, Blender, Docker, Steam y GitHub vienen listos desde el primer arranque. Sin horas de configuración.</p>
+      <div class="acciones">
+        <a class="boton primario" href="#instalar">⬇ Descargar la ISO</a>
+        <a class="boton secundario" href="https://github.com/LukOffMon/SpireZeroOS/blob/main/docs/INSTALAR.md">Guía de instalación</a>
+      </div>
+      <ul class="chips" aria-label="Características principales">
+        <li>Base Arch Linux</li><li>Kernel linux-zen</li><li>Wayland</li><li>Btrfs con snapshots</li><li>Steam + Proton</li><li>Gratis · GPLv3</li>
+      </ul>
+    </div>
+    <div class="terminal" role="region" aria-label="Terminal de demostración">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>tu@spirezero: ~</span></div>
+      <div id="salida" aria-live="polite"></div>
+      <div class="sugerencias" id="sugerencias"></div>
+      <form id="form-term" autocomplete="off">
+        <span class="p">❯</span>
+        <input id="entrada" aria-label="Escribe un comando" placeholder="escribe «ayuda» y pulsa Enter" spellcheck="false">
+      </form>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="para-quien">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Para quién es</small>
+      <h2>Un sistema para cada forma de crear</h2>
+      <p>Tú decides qué construyes; SpireZero ya trae las herramientas.</p>
+    </div>
+    <div class="rejilla">
+      <article class="tarjeta aparece"><div class="ico">⌨️</div><h3>Desarrollo web y backend</h3><p>Node, Python, Go, Rust, Docker, PostgreSQL y GitHub CLI instalados. Abres VS Code y empiezas.</p></article>
+      <article class="tarjeta aparece"><div class="ico">🎮</div><h3>Creadores de videojuegos</h3><p>Godot, Blender, Krita, LibreSprite, Audacity, LMMS, SDL3, raylib, Vulkan y RenderDoc.</p></article>
+      <article class="tarjeta aparece"><div class="ico">🕹️</div><h3>Jugadores que programan</h3><p>Steam con Proton, Gamescope, GameMode y MangoHud en el mismo sistema que tu entorno de trabajo.</p></article>
+      <article class="tarjeta aparece"><div class="ico">🤖</div><h3>Desarrollo con IA</h3><p>Claude Code a un comando, con accesos directos desde la barra y la terminal.</p></article>
+      <article class="tarjeta aparece"><div class="ico">🎓</div><h3>Estudiantes</h3><p>Instalador gráfico en español, guía paso a paso y copias automáticas para experimentar sin miedo.</p></article>
+      <article class="tarjeta aparece"><div class="ico">🛟</div><h3>Nada roto sin vuelta atrás</h3><p>Cada actualización crea un snapshot de Btrfs. Si algo falla, eliges la copia anterior al arrancar.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="stack" class="alterna">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Herramientas incluidas</small>
+      <h2>Todo instalado. Todo verificado.</h2>
+      <p>Cada paquete se comprueba automáticamente contra los repositorios oficiales de Arch antes de entrar en la ISO.</p>
+    </div>
+    <div class="pestanas" role="tablist" id="pestanas"></div>
+    <div class="buscador">
+      <input id="filtro" type="search" placeholder="Buscar: python, godot, docker…" aria-label="Buscar herramienta">
+      <span class="contador" id="contador"></span>
+    </div>
+    <div id="herramientas" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="surfbar">
+  <div class="envoltura surf">
+    <div class="aparece">
+      <div class="titulo" style="margin-bottom:20px">
+        <small>La barra de SpireZero</small>
+        <h2>SurfBar: dile lo que quieres</h2>
+        <p>Una barra de tareas que entiende lo que escribes: «volumen 30», «hora en tokio», «ponlo rosa». Apps, archivos, cuentas, conversiones y 51 widgets en un solo lugar.</p>
+      </div>
+      <p style="color:var(--muted)">Pruébala aquí mismo. Escribe en la caja de la imagen o toca un ejemplo:</p>
+      <div class="pistas" id="pistas"></div>
+      <p class="aviso">SurfBar ya funciona en Windows. Su versión para Linux está en desarrollo y llegará en la fase 3. Hasta entonces, SpireZero usa la barra wf-shell.</p>
+      <p><a href="https://lukoffmon.github.io/LKMLPR/surfbar/">Conoce SurfBar →</a></p>
+    </div>
+    <div class="escritorio aparece" aria-label="Demostración de SurfBar">
+      <div class="caja-surf">
+        <input id="surf" placeholder="Pregúntale a SurfBar…" aria-label="Escribe una orden para SurfBar">
+        <div id="respuesta-surf">Prueba con «12*8.5» o «ponlo rosa»</div>
+      </div>
+      <div class="dock" id="dock" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section id="rendimiento" class="alterna">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Rendimiento</small>
+      <h2>Ajustado para compilar y para jugar</h2>
+      <p>Cada ajuste está en un paquete propio y se puede quitar. Valores reales del sistema, no promesas.</p>
+    </div>
+    <div class="desplaza aparece">
+    <table class="tabla">
+      <thead><tr><th>Ajuste</th><th>Valor en SpireZero</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td>Kernel</td><td><code>linux-zen</code></td><td>Latencias bajas en escritorio y juegos</td></tr>
+        <tr><td>Swap</td><td><code>zram · zstd · swappiness 180</code></td><td>Más memoria útil sin tocar el disco</td></tr>
+        <tr><td>Mapas de memoria</td><td><code>vm.max_map_count = 2147483642</code></td><td>Juegos modernos con Proton</td></tr>
+        <tr><td>Disco</td><td><code>none</code> en NVMe · <code>mq-deadline</code> en SSD · <code>bfq</code> en HDD</td><td>El mejor planificador para cada tipo de disco</td></tr>
+        <tr><td>Prioridad de procesos</td><td><code>ananicy-cpp</code> + <code>irqbalance</code></td><td>Juegos y compiladores por delante de lo de fondo</td></tr>
+        <tr><td>Modo juego</td><td><code>GameMode</code> + <code>Gamescope</code> + <code>MangoHud</code></td><td>CPU a tope mientras juegas y FPS en pantalla</td></tr>
+        <tr><td>Compilación</td><td><code>MAKEFLAGS=-j$(nproc)</code> · <code>ccache</code> · <code>mold</code></td><td>Compilar usando todos los núcleos</td></tr>
+        <tr><td>Archivos vigilados</td><td><code>inotify 524288</code></td><td>Editores y herramientas que vigilan muchos archivos</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="comparar">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Comparación</small>
+      <h2>Del encendido a tu primer commit</h2>
+      <p>Lo que cuesta tener un entorno de desarrollo y juego completo en cada caso.</p>
+    </div>
+    <div class="desplaza aparece">
+    <table class="tabla">
+      <thead><tr><th></th><th>SpireZero OS</th><th>Arch Linux a mano</th><th>Windows 11</th></tr></thead>
+      <tbody>
+        <tr><td>Instalador gráfico en español</td><td class="si">✔ Sí</td><td class="no">✘ Terminal</td><td class="si">✔ Sí</td></tr>
+        <tr><td>Herramientas de desarrollo listas</td><td class="si">✔ Más de 60</td><td class="no">✘ Una a una</td><td class="medio">◐ Instalar cada una</td></tr>
+        <tr><td>Docker y contenedores nativos</td><td class="si">✔ Sí</td><td class="si">✔ Sí, configurando</td><td class="medio">◐ Con WSL2</td></tr>
+        <tr><td>Godot, Blender y Steam incluidos</td><td class="si">✔ Sí</td><td class="no">✘ No</td><td class="no">✘ No</td></tr>
+        <tr><td>Volver atrás tras una actualización</td><td class="si">✔ Snapshots automáticos</td><td class="medio">◐ Si lo configuras</td><td class="medio">◐ Restaurar sistema</td></tr>
+        <tr><td>Telemetría y anuncios</td><td class="si">✔ Ninguno</td><td class="si">✔ Ninguno</td><td class="no">✘ Sí</td></tr>
+        <tr><td>Precio</td><td class="si">Gratis</td><td class="si">Gratis</td><td class="no">Licencia de pago</td></tr>
+        <tr><td>Código abierto</td><td class="si">✔ GPLv3</td><td class="si">✔ Sí</td><td class="no">✘ No</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="instalar" class="alterna">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Instalar</small>
+      <h2>Descarga SpireZero OS</h2>
+      <p>Pruébalo desde un USB sin tocar tu disco. Si te gusta, instálalo solo o junto a Windows.</p>
+    </div>
+    <div class="instalar">
+      <div class="tarjeta aparece">
+        <h3>ISO de SpireZero OS 0.1</h3>
+        <p>Se construye automáticamente en GitHub con cada cambio. UEFI y BIOS · x86-64.</p>
+        <div class="estado" id="estado-build" aria-live="polite"><span class="luz"></span><span>Consultando el último build…</span></div>
+        <div class="acciones" style="margin:12px 0">
+          <a class="boton primario" id="enlace-iso" href="https://github.com/LukOffMon/SpireZeroOS/actions/workflows/build-iso.yml">⬇ Ir a la descarga</a>
+          <a class="boton secundario" href="https://github.com/LukOffMon/SpireZeroOS/blob/main/docs/INSTALAR.md">Guía completa</a>
+        </div>
+        <p style="font-size:14px">En la página del build, abre el más reciente con ✅ y descarga <b>spirezero-iso</b> en «Artifacts». Necesitas iniciar sesión en GitHub.</p>
+        <ol class="pasos" style="margin-top:22px">
+          <li><b>Descarga y comprueba la ISO</b><span>Compara su suma SHA-256 con el archivo <code>.sha256</code>.</span></li>
+          <li><b>Grábala en un USB de 8 GB</b><span>Con Ventoy, Rufus (modo DD) o balenaEtcher.</span></li>
+          <li><b>Arranca desde el USB e instala</b><span>Elige «Probar o instalar» y pulsa «Instalar».</span></li>
+        </ol>
+        <p class="aviso">La versión 0.1 necesita <b>Secure Boot desactivado</b>. Requisitos: CPU de 64 bits, 4 GB de RAM (16 GB recomendado), 40 GB de disco.</p>
+      </div>
+      <div class="tarjeta aparece">
+        <h3>Asistente: ¿qué hago en mi equipo?</h3>
+        <p>Dinos qué usas ahora y la marca de tu equipo. Te decimos qué programa usar y qué teclas pulsar.</p>
+        <label for="sistema">Sistema que usas ahora</label>
+        <select id="sistema">
+          <option value="windows">Windows 10 / 11</option>
+          <option value="mac">macOS</option>
+          <option value="linux">Linux</option>
+        </select>
+        <label for="marcaeq">Marca del equipo donde vas a instalar</label>
+        <select id="marcaeq"></select>
+        <label for="destino">¿Cómo quieres instalar?</label>
+        <select id="destino">
+          <option value="solo">Solo SpireZero (borrar el disco)</option>
+          <option value="dual">Junto a Windows (dual boot)</option>
+          <option value="probar">Solo probar desde el USB</option>
+        </select>
+        <div class="resultado" id="resultado" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ruta">
+  <div class="envoltura">
+    <div class="titulo aparece">
+      <small>Hoja de ruta</small>
+      <h2>Hacia SpireZero 1.0</h2>
+      <p>Un proyecto abierto: cada fase tiene una condición clara para darse por terminada.</p>
+    </div>
+    <div class="ruta">
+      <article class="fase hecha aparece"><span class="etq">Hecha</span><h3>0 · Fundación</h3><p>Repositorio, licencia, documento maestro y listas de paquetes verificadas.</p></article>
+      <article class="fase ahora aparece"><span class="etq">En curso</span><h3>1 · Primera ISO</h3><p>ISO que arranca e instala con el instalador gráfico en equipos reales.</p></article>
+      <article class="fase aparece"><span class="etq">Próxima</span><h3>2 · Entorno dev</h3><p>Perfiles Dev y Gamedev en el instalador. Probado compilando Rust y exportando un juego de Godot.</p></article>
+      <article class="fase aparece"><span class="etq">Próxima</span><h3>3 · SurfBar y bienvenida</h3><p>SurfBar en Linux y asistente para conectar GitHub y Claude.</p></article>
+      <article class="fase aparece"><span class="etq">Próxima</span><h3>4 · Rendimiento</h3><p>Cada ajuste medido antes y después.</p></article>
+      <article class="fase aparece"><span class="etq">Meta</span><h3>5 · Versión 1.0</h3><p>ISO firmada con Secure Boot, página de descargas directa y guía completa.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas" class="alterna">
+  <div class="envoltura" style="max-width:860px">
+    <div class="titulo aparece"><small>Preguntas</small><h2>Preguntas frecuentes</h2></div>
+    <details><summary>¿Es gratis?</summary><p>Sí. SpireZero es software libre con licencia GPLv3. Sin anuncios, sin cuentas obligatorias y sin telemetría.</p></details>
+    <details><summary>¿En qué se basa?</summary><p>En Arch Linux: paquetes oficiales, actualización continua y acceso al AUR con <code>yay</code>. SpireZero añade la configuración, el escritorio, los ajustes de rendimiento y el instalador.</p></details>
+    <details><summary>¿Puedo instalarlo junto a Windows?</summary><p>Sí. El instalador ofrece «Instalar junto a» y reparte el espacio con un divisor. Antes desactiva el inicio rápido de Windows y guarda tu clave de BitLocker si la usas. La guía lo explica paso a paso.</p></details>
+    <details><summary>¿Funciona con NVIDIA?</summary><p>Sí. Incluye el driver NVIDIA open con soporte de 32 bits para juegos. Si la pantalla se queda negra al arrancar el USB, usa el «modo compatible».</p></details>
+    <details><summary>¿Por qué hay que desactivar Secure Boot?</summary><p>La versión 0.1 todavía no está firmada. La firma para Secure Boot llegará antes de la 1.0.</p></details>
+    <details><summary>¿Cómo se actualiza?</summary><p>Con <code>sudo pacman -Syu</code> (o el alias <code>actualizar</code>). Antes de cada actualización se guarda un snapshot. Si algo falla, eliges la copia anterior en el menú de arranque.</p></details>
+    <details><summary>¿Dónde reporto un error?</summary><p>En <a href="https://github.com/LukOffMon/SpireZeroOS/issues">GitHub Issues</a>, con la marca y el modelo de tu equipo.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <div class="marca"><img src="logo.svg" alt="">SpireZero OS</div>
+    <div>Software libre · <a href="https://github.com/LukOffMon/SpireZeroOS/blob/main/LICENSE">GPLv3</a> · Hecho por LKM'r Company</div>
+    <div><a href="https://github.com/LukOffMon/SpireZeroOS">GitHub</a> · <a href="https://github.com/LukOffMon/SpireZeroOS/blob/main/docs/SpireZero.md">Documento del proyecto</a> · <a href="https://github.com/LukOffMon/SpireZeroOS/blob/main/docs/INSTALAR.md">Guía</a></div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const REPO = "LukOffMon/SpireZeroOS";
+const menosMov = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Tema ---------- */
+(() => {
+  const guardado = localStorage.getItem("sz-tema");
+  if (guardado) document.documentElement.dataset.tema = guardado;
+  $("#tema").addEventListener("click", () => {
+    const nuevo = document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro";
+    document.documentElement.dataset.tema = nuevo;
+    localStorage.setItem("sz-tema", nuevo);
+  });
+})();
+
+/* ---------- Cielo animado de la portada ---------- */
+(() => {
+  const c = $("#cielo"), x = c.getContext("2d");
+  let w, h, puntos = [];
+  const medir = () => {
+    w = c.width = c.offsetWidth * devicePixelRatio;
+    h = c.height = c.offsetHeight * devicePixelRatio;
+    puntos = Array.from({ length: Math.round(w * h / 9000) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3,
+      v: Math.random() * .25 + .05, a: Math.random()
+    }));
+  };
+  const dibujar = () => {
+    x.clearRect(0, 0, w, h);
+    const g = x.createRadialGradient(w * .75, h * .35, 0, w * .75, h * .35, w * .5);
+    g.addColorStop(0, "rgba(58,123,213,.22)"); g.addColorStop(1, "rgba(58,123,213,0)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (const p of puntos) {
+      p.y -= p.v; if (p.y < 0) { p.y = h; p.x = Math.random() * w; }
+      p.a += .02;
+      x.globalAlpha = .35 + Math.sin(p.a) * .3;
+      x.fillStyle = "#9fd8ff";
+      x.beginPath(); x.arc(p.x, p.y, p.r * devicePixelRatio, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+    if (!menosMov) requestAnimationFrame(dibujar);
+  };
+  medir(); dibujar();
+  addEventListener("resize", medir);
+})();
+
+/* ---------- Terminal interactiva ---------- */
+(() => {
+  const salida = $("#salida"), entrada = $("#entrada");
+  const esc = s => s.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
+  const logo = `<span class="c">   ▲      </span><b>tu</b>@<b>spirezero</b>
+<span class="c">  ▲▲▲     </span>──────────────
+<span class="c"> ▲▲ ▲▲    </span><span class="c">SO</span>      SpireZero OS 0.1 x86_64
+<span class="c">▲▲▲ ▲▲▲   </span><span class="c">Kernel</span>  linux-zen
+<span class="c">  ▀▀▀     </span><span class="c">Sesión</span>  Wayland (Wayfire)
+          <span class="c">Disco</span>   Btrfs con snapshots
+          <span class="c">Shell</span>   bash + starship`;
+  const comandos = {
+    ayuda: () => `Comandos de esta demo:
+  <span class="a">fastfetch</span>   información del sistema
+  <span class="a">stack</span>       lenguajes y herramientas instalados
+  <span class="a">godot</span>       motor de videojuegos
+  <span class="a">docker</span>      contenedores
+  <span class="a">gh</span>          GitHub desde la terminal
+  <span class="a">juegos</span>      Steam, Proton y modo juego
+  <span class="a">snapshot</span>    copias del sistema
+  <span class="a">instalar</span>    cómo conseguir SpireZero
+  <span class="a">limpiar</span>     borrar la pantalla`,
+    fastfetch: () => logo,
+    stack: () => `<span class="m"># Ya instalado, sin hacer nada:</span>
+node · npm · pnpm        python · uv · pip
+rustup · cargo           go · java (OpenJDK)
+clang · gcc · cmake      .NET SDK
+docker · podman          postgresql · sqlite
+code · neovim · zed      git · gh · lazygit
+ripgrep · fzf · bat      eza · zoxide · tmux`,
+    godot: () => `<span class="m">$ godot --version</span>
+Godot Engine listo. También: blender, krita, libresprite, gimp,
+inkscape, audacity, lmms, renderdoc, sdl3, raylib y Vulkan.`,
+    docker: () => `<span class="m">$ sudo systemctl enable --now docker</span>
+<span class="m">$ docker run hello-world</span>
+<span class="p">Hello from Docker!</span>  <span class="m">(viene instalado; se activa cuando lo necesitas)</span>`,
+    gh: () => `<span class="m">$ gh auth login</span>
+? ¿Dónde usas GitHub?  <span class="c">GitHub.com</span>
+<span class="p">✓</span> Sesión iniciada. Ya puedes clonar, abrir PRs y crear repos.`,
+    juegos: () => `Steam + Proton · Gamescope · GameMode · MangoHud · umu-launcher
+<span class="m">Opciones de lanzamiento en Steam:</span>  <span class="a">gamemoderun mangohud %command%</span>`,
+    snapshot: () => `<span class="m">$ sudo snapper list</span>
+ #  │ Tipo │ Fecha              │ Descripción
+ 1  │ pre  │ hoy 10:02          │ pacman -Syu
+ 2  │ post │ hoy 10:04          │ pacman -Syu
+<span class="m">¿Algo falló? Elige una copia en el menú de arranque.</span>`,
+    instalar: () => `Baja hasta <a href="#instalar">Instalar</a> o lee la <a href="https://github.com/${REPO}/blob/main/docs/INSTALAR.md">guía completa</a>.`,
+    sudo: () => `<span class="a">Buen intento. 😉</span>`,
+  };
+  const ejecutar = (txt, eco = true) => {
+    const cmd = txt.trim().toLowerCase().split(/\s+/)[0];
+    if (eco) salida.innerHTML += `\n<span class="p">❯</span> ${esc(txt)}\n`;
+    if (!cmd) return;
+    if (cmd === "limpiar" || cmd === "clear") { salida.innerHTML = ""; return; }
+    const f = comandos[cmd] || comandos[cmd.replace(/^neofetch$/, "fastfetch")];
+    salida.innerHTML += f ? f() + "\n" : `bash: ${esc(cmd)}: prueba con <span class="a">ayuda</span>\n`;
+    salida.scrollTop = salida.scrollHeight;
+  };
+  $("#form-term").addEventListener("submit", e => { e.preventDefault(); ejecutar(entrada.value); entrada.value = ""; });
+  const sug = $("#sugerencias");
+  ["fastfetch", "stack", "godot", "gh", "juegos", "snapshot", "ayuda"].forEach(c => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c;
+    b.onclick = () => ejecutar(c); sug.appendChild(b);
+  });
+  // Escritura automática inicial
+  const intro = "fastfetch";
+  salida.innerHTML = `<span class="p">❯</span> `;
+  let i = 0;
+  const teclear = () => {
+    if (i < intro.length) { salida.innerHTML += intro[i++]; setTimeout(teclear, menosMov ? 0 : 70); }
+    else { salida.innerHTML += "\n"; ejecutar(intro, false); salida.innerHTML += `\n<span class="m">Escribe «ayuda» o toca un comando de abajo.</span>\n`; }
+  };
+  setTimeout(teclear, 500);
+})();
+
+/* ---------- Explorador de herramientas ---------- */
+(() => {
+  const H = {
+    "Desarrollo": [
+      ["VS Code", "code", "Editor de código (compilación libre)"], ["Neovim", "neovim", "Editor de terminal"], ["Zed", "zed", "Editor rápido y colaborativo"],
+      ["Node.js", "nodejs", "JavaScript en el servidor"], ["npm", "npm", "Paquetes de JavaScript"], ["pnpm", "pnpm", "Gestor de paquetes rápido"],
+      ["Python", "python", "Viene con la base"], ["pip", "python-pip", "Paquetes de Python"], ["uv", "uv", "Entornos y versiones de Python"],
+      ["Rust", "rustup", "Toolchains de Rust"], ["Go", "go", "Lenguaje Go"], ["Java", "jdk-openjdk", "OpenJDK"],
+      ["Clang / LLVM", "clang", "Compilador de C/C++"], ["LLD", "lld", "Enlazador de LLVM"], ["LLDB", "lldb", "Depurador de LLVM"],
+      ["GCC + GDB", "base-devel", "Compilador y depurador GNU"], ["CMake", "cmake", "Sistema de compilación"], ["Ninja", "ninja", "Compilación rápida"],
+      ["Meson", "meson", "Sistema de compilación"], [".NET SDK", "dotnet-sdk", "C# y Godot .NET"], ["ccache", "ccache", "Caché de compilación"],
+      ["mold", "mold", "Enlazador muy rápido"], ["Docker", "docker", "Contenedores"], ["Docker Compose", "docker-compose", "Varios contenedores a la vez"],
+      ["Buildx", "docker-buildx", "Builds multiplataforma"], ["Podman", "podman", "Contenedores sin demonio"], ["QEMU", "qemu-full", "Máquinas virtuales"],
+      ["virt-manager", "virt-manager", "Interfaz para VMs"], ["PostgreSQL", "postgresql", "Base de datos"], ["SQLite", "sqlite", "Base de datos en un archivo"],
+      ["Git", "git", "Control de versiones"], ["GitHub CLI", "github-cli", "GitHub desde la terminal"], ["lazygit", "lazygit", "Git visual en la terminal"],
+      ["ripgrep", "ripgrep", "Buscar en código"], ["fd", "fd", "Buscar archivos"], ["fzf", "fzf", "Buscador difuso"],
+      ["bat", "bat", "cat con colores"], ["eza", "eza", "ls moderno"], ["zoxide", "zoxide", "cd inteligente"],
+      ["tmux", "tmux", "Varias terminales en una"], ["starship", "starship", "Prompt informativo"], ["direnv", "direnv", "Variables por carpeta"],
+      ["HTTPie", "httpie", "Probar APIs"], ["Kitty", "kitty", "Terminal acelerada por GPU"], ["Claude Code", "claude-code", "Asistente de código (opcional, AUR)"]
+    ],
+    "Videojuegos": [
+      ["Godot", "godot", "Motor de videojuegos"], ["Blender", "blender", "Modelado y animación 3D"], ["Krita", "krita", "Pintura digital"],
+      ["LibreSprite", "libresprite", "Pixel art y sprites"], ["GIMP", "gimp", "Edición de imágenes"], ["Inkscape", "inkscape", "Gráficos vectoriales"],
+      ["Audacity", "audacity", "Edición de audio"], ["LMMS", "lmms", "Producción musical"], ["SDL3", "sdl3", "Librería multimedia"],
+      ["GLFW", "glfw", "Ventanas y entrada para OpenGL/Vulkan"], ["raylib", "raylib", "Librería para aprender a hacer juegos"], ["Vulkan", "vulkan-headers", "Cabeceras, capas de validación y herramientas"],
+      ["RenderDoc", "renderdoc", "Depurar fotogramas"], ["shaderc", "shaderc", "Compilar shaders"], ["OpenAL", "openal", "Audio 3D"]
+    ],
+    "Jugar": [
+      ["Steam", "steam", "Tienda y biblioteca de juegos"], ["Proton", "steam", "Juegos de Windows en Linux"], ["Gamescope", "gamescope", "Compositor para juegos"],
+      ["GameMode", "gamemode", "Modo rendimiento al jugar"], ["MangoHud", "mangohud", "FPS y temperaturas en pantalla"], ["umu-launcher", "umu-launcher", "Proton fuera de Steam"],
+      ["Waydroid", "waydroid", "Apps de Android"], ["NVIDIA open", "nvidia-open-dkms", "Driver con soporte de 32 bits"], ["Mesa + Vulkan", "mesa", "Drivers AMD e Intel"]
+    ],
+    "Sistema": [
+      ["linux-zen", "linux-zen", "Kernel de baja latencia"], ["Wayfire", "wayfire", "Compositor Wayland"], ["wf-shell", "wf-shell", "Panel, dock y fondo"],
+      ["Btrfs + Snapper", "snapper", "Snapshots automáticos"], ["grub-btrfs", "grub-btrfs", "Arrancar desde un snapshot"], ["zram", "zram-generator", "Swap comprimida en RAM"],
+      ["PipeWire", "pipewire", "Audio de baja latencia"], ["Firefox", "firefox", "Navegador en español"], ["Flatpak", "flatpak", "Apps de Flathub"],
+      ["yay", "yay-bin", "Acceso al AUR"], ["Calamares", "calamares", "Instalador gráfico"], ["Mission Center", "mission-center", "Monitor del sistema"]
+    ]
+  };
+  const tabs = $("#pestanas"), lista = $("#herramientas"), filtro = $("#filtro"), contador = $("#contador");
+  let actual = "Todas";
+  const cats = ["Todas", ...Object.keys(H)];
+  const todas = () => Object.entries(H).flatMap(([c, xs]) => xs.map(x => [...x, c]));
+  const pintar = () => {
+    const q = filtro.value.trim().toLowerCase();
+    const xs = todas().filter(x => (actual === "Todas" || x[3] === actual) && (!q || x.join(" ").toLowerCase().includes(q)));
+    lista.innerHTML = xs.map(([n, p, d]) => `<div class="herr"><b>${n}</b><code>${p}</code><span>${d}</span></div>`).join("") ||
+      `<p style="color:var(--muted)">No está en la lista. Con <code>yay</code> tienes acceso a más de 90 000 paquetes del AUR.</p>`;
+    contador.textContent = `${xs.length} de ${todas().length} herramientas`;
+  };
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.role = "tab"; b.textContent = c; b.setAttribute("aria-selected", c === actual);
+    b.onclick = () => { actual = c; tabs.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); pintar(); };
+    tabs.appendChild(b);
+  });
+  filtro.addEventListener("input", pintar);
+  pintar();
+})();
+
+/* ---------- Demo de SurfBar ---------- */
+(() => {
+  const dock = $("#dock"), caja = $("#surf"), resp = $("#respuesta-surf");
+  const apps = [["🦊", 1], ["⌨️", 1], ["📁", 0], ["🎮", 0], ["🧊", 0], ["🎨", 0], ["🐙", 1], ["⚙️", 0]];
+  apps.forEach(([e, abierta]) => { const s = document.createElement("span"); s.textContent = e; if (abierta) s.className = "abierta"; dock.appendChild(s); });
+  // Magnificación estilo dock
+  dock.addEventListener("mousemove", ev => {
+    dock.querySelectorAll("span").forEach(s => {
+      const r = s.getBoundingClientRect(), d = Math.abs(ev.clientX - (r.left + r.width / 2));
+      const t = Math.max(44, 70 - d * .28); s.style.width = s.style.height = t + "px"; s.style.fontSize = t * .5 + "px";
+    });
+  });
+  dock.addEventListener("mouseleave", () => dock.querySelectorAll("span").forEach(s => { s.style.width = s.style.height = ""; s.style.fontSize = ""; }));
+  const colores = { rosa: "#ff5fa2", rojo: "#ff5f57", verde: "#3ddc97", morado: "#9b6bff", naranja: "#ff9f43", azul: "#3a7bd5", amarillo: "#ffd43b" };
+  const zonas = { tokio: "Asia/Tokyo", madrid: "Europe/Madrid", "nueva york": "America/New_York", londres: "Europe/London", "ciudad de mexico": "America/Mexico_City", méxico: "America/Mexico_City", bogota: "America/Bogota", "buenos aires": "America/Argentina/Buenos_Aires", lima: "America/Lima", santiago: "America/Santiago", paris: "Europe/Paris", berlin: "Europe/Berlin", seul: "Asia/Seoul", sidney: "Australia/Sydney" };
+  const sinTildes = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const interpretar = t => {
+    const s = sinTildes(t.trim().toLowerCase());
+    if (!s) return "Prueba con «12*8.5» o «ponlo rosa»";
+    let m;
+    if ((m = s.match(/^(ponlo|color|acento)\s+(\w+)/)) && colores[m[2]]) {
+      document.documentElement.style.setProperty("--accent", colores[m[2]]);
+      return `🎨 Color de acento: ${m[2]} (mira la página)`;
+    }
+    if ((m = s.match(/^volumen\s+(\d{1,3})/))) return `🔊 Volumen al ${Math.min(100, +m[1])} %`;
+    if ((m = s.match(/^brillo\s+(\d{1,3})/))) return `☀️ Brillo al ${Math.min(100, +m[1])} %`;
+    if ((m = s.match(/^(hora en|hora)\s+(.+)/))) {
+      const z = zonas[m[2]]; if (!z) return "🌍 No conozco esa ciudad en esta demo";
+      return `🕒 En ${m[2].replace(/\b\w/g, l => l.toUpperCase())} son las ${new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit", timeZone: z }).format(new Date())}`;
+    }
+    if (/^(wifi|bluetooth|modo avion)\s+(on|off|si|no)/.test(s)) return `📶 ${s.split(" ")[0]} ${/on|si/.test(s) ? "encendido" : "apagado"}`;
+    if ((m = s.match(/^tema\s+(claro|oscuro)/))) { document.documentElement.dataset.tema = m[1]; return `🌓 Tema ${m[1]}`; }
+    if ((m = s.match(/^dias hasta navidad/))) {
+      const h = new Date(), n = new Date(h.getFullYear(), 11, 25); if (n < h) n.setFullYear(n.getFullYear() + 1);
+      return `🎄 Faltan ${Math.ceil((n - h) / 864e5)} días para Navidad`;
+    }
+    if (/^[\d\s+\-*/().,%^]+$/.test(s) && /\d/.test(s)) {
+      try {
+        const expr = s.replace(/,/g, ".").replace(/\^/g, "**").replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+        const r = Function(`"use strict";return (${expr})`)();
+        if (Number.isFinite(r)) return `🧮 = ${+r.toFixed(6)}`;
+      } catch (e) { /* no es una cuenta */ }
+    }
+    if (/^(vsc|code|vs code)$/.test(s)) return "⌨️ Abriendo VS Code…";
+    if (/^(godot|blender|krita|steam|firefox)$/.test(s)) return `🚀 Abriendo ${s[0].toUpperCase() + s.slice(1)}…`;
+    return "🔎 En la versión real, SurfBar buscaría apps, archivos y ajustes con eso";
+  };
+  caja.addEventListener("input", () => { resp.textContent = interpretar(caja.value); });
+  const ejemplos = ["ponlo rosa", "12*8.5", "hora en tokio", "volumen 30", "días hasta navidad", "tema claro", "vsc", "ponlo azul"];
+  const pistas = $("#pistas");
+  ejemplos.forEach(e => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.onclick = () => { caja.value = e; resp.textContent = interpretar(e); };
+    pistas.appendChild(b);
+  });
+})();
+
+/* ---------- Estado del último build (API pública de GitHub) ---------- */
+(async () => {
+  const caja = $("#estado-build"), luz = caja.querySelector(".luz"), txt = caja.querySelector("span:last-child");
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/build-iso.yml/runs?per_page=10`);
+    if (!r.ok) throw new Error(r.status);
+    const { workflow_runs: runs = [] } = await r.json();
+    const ok = runs.find(x => x.conclusion === "success");
+    const ultimo = runs[0];
+    const fecha = d => new Date(d).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+    if (ok) {
+      luz.style.background = "var(--ok)"; luz.style.boxShadow = "0 0 10px var(--ok)";
+      txt.innerHTML = `Última ISO lista: <b>${fecha(ok.updated_at)}</b>`;
+      $("#enlace-iso").href = ok.html_url;
+    } else if (ultimo && ultimo.status !== "completed") {
+      luz.style.background = "var(--warn)";
+      txt.innerHTML = `Construyendo la primera ISO… (<a href="${ultimo.html_url}">ver progreso</a>)`;
+      $("#enlace-iso").href = ultimo.html_url;
+    } else {
+      luz.style.background = "var(--warn)";
+      txt.textContent = "Todavía no hay una ISO publicada. Vuelve pronto.";
+    }
+  } catch (e) {
+    txt.textContent = "No se pudo consultar GitHub ahora. Usa el botón para ir a la página de builds.";
+  }
+})();
+
+/* ---------- Asistente de instalación ---------- */
+(() => {
+  const marcas = {
+    "ASUS": ["F2 o Supr", "F8 (sobremesa) · Esc (portátil)"], "Acer": ["F2 o Supr", "F12"], "Dell": ["F2", "F12"],
+    "HP": ["F10 (o Esc → F10)", "F9 (o Esc → F9)"], "Lenovo": ["F2 o F1 (o botón Novo)", "F12"], "MSI": ["Supr", "F11"],
+    "Gigabyte / Aorus": ["Supr", "F12"], "Samsung": ["F2", "F10 o Esc"], "Toshiba / Dynabook": ["F2", "F12"],
+    "Huawei / Honor": ["F2", "F12"], "Otra / no lo sé": ["F2, Supr o F10", "F12, F11, F9 o Esc"]
+  };
+  const selMarca = $("#marcaeq");
+  Object.keys(marcas).forEach(m => selMarca.add(new Option(m, m)));
+  const herramientas = {
+    windows: `<b>Ventoy</b> (recomendado) o <b>Rufus</b> en «modo Imagen DD»`,
+    mac: `<b>balenaEtcher</b>`,
+    linux: `<b>Ventoy</b>, <b>balenaEtcher</b> o <code>dd</code> desde la terminal`
+  };
+  const kb = s => s.split(/( o | · | → |, |\()/).map(p => /^(F\d+|Supr|Esc)$/.test(p) ? `<kbd>${p}</kbd>` : p).join("");
+  const pintar = () => {
+    const [bios, menu] = marcas[selMarca.value], so = $("#sistema").value, d = $("#destino").value;
+    let extra = "";
+    if (d === "dual") extra = `<li>En Windows: desactiva el <b>inicio rápido</b>, guarda tu clave de <b>BitLocker</b> y deja <b>40 GB libres</b>. En el instalador elige «Instalar junto a».</li>`;
+    if (d === "solo") extra = `<li>En el instalador elige <b>«Borrar disco»</b>. Se borrará todo lo que haya en ese disco: haz copia antes.</li>`;
+    if (d === "probar") extra = `<li>Al arrancar, en la ventana de bienvenida elige <b>«Probar primero»</b>. No se toca tu disco.</li>`;
+    $("#resultado").innerHTML = `<ol style="margin:0;padding-left:20px">
+      <li>Graba la ISO en el USB con ${herramientas[so]}.</li>
+      <li>Entra en la BIOS con ${kb(bios)} y <b>desactiva Secure Boot</b>.</li>
+      <li>Al encender, pulsa ${kb(menu)} para elegir el USB (la opción que empieza por <b>UEFI</b>).</li>
+      ${extra}
+      <li>Si la pantalla se queda negra, elige «modo compatible» en el menú del USB.</li>
+    </ol>`;
+  };
+  ["#sistema", "#marcaeq", "#destino"].forEach(s => $(s).addEventListener("change", pintar));
+  pintar();
+})();
+
+/* ---------- Animación al hacer scroll ---------- */
+(() => {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".aparece").forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

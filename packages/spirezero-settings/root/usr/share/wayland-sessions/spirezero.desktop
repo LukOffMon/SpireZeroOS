@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=SpireZero OS
+Comment=Escritorio de SpireZero (Wayfire)
+Exec=/usr/bin/spirezero-session
+Type=Application
+DesktopNames=wayfire

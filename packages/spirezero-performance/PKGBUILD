@@ -1,0 +1,15 @@
+# Mantenedor: LKM'r Company
+pkgname=spirezero-performance
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Ajustes de rendimiento de SpireZero OS (sysctl, zram, planificador de disco, compilación)"
+arch=('any')
+url="https://github.com/LukOffMon/SpireZeroOS"
+license=('GPL-3.0-or-later')
+depends=('zram-generator' 'ananicy-cpp' 'irqbalance' 'gamemode' 'power-profiles-daemon')
+
+package() {
+  cp -r --no-preserve=ownership "$startdir/root/." "$pkgdir/"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+}

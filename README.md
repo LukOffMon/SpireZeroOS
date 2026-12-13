@@ -10,7 +10,9 @@ software y de videojuegos**. Viene lista desde el primer arranque:
 - **[SurfBar](https://lukoffmon.github.io/LKMLPR/surfbar/)** como barra de tareas por defecto;
 - GitHub, Firefox y Claude integrados, sin configuración extra.
 
-> 🚧 **Estado:** fase 0 (fundación). Todavía no hay ISO descargable.
+> 🚧 **Estado:** fase 1 — primera ISO (v0.1, vista previa).
+>
+> **[Guía de instalación](docs/INSTALAR.md)** · **[Descargar la ISO](https://github.com/LukOffMon/SpireZeroOS/actions/workflows/build-iso.yml)** (último build con ✅ → *Artifacts*) · **[Sitio web](https://lukoffmon.github.io/SpireZeroOS/)**
 
 ## Qué incluye
 
@@ -27,11 +29,25 @@ Todo el detalle está en el **[documento maestro](docs/SpireZero.md)**.
 ## Estructura
 
 ```
-docs/       Documentación del proyecto
-iso/        Perfil archiso y listas de paquetes
-packages/   Paquetes propios spirezero-* y extras opcionales
-scripts/    Utilidades
+docs/                 Documento maestro y guía de instalación
+iso/                  Perfil archiso: arranque, sistema live, listas de paquetes
+packages/             Paquetes propios spirezero-* (marca, escritorio, rendimiento, instalador)
+scripts/              Construir paquetes e ISO, comprobar listas
+site/                 Sitio web (GitHub Pages)
+.github/workflows/    CI: construir la ISO y publicar el sitio
 ```
+
+## Construir la ISO
+
+En Arch Linux (o en Docker con `archlinux:latest`):
+
+```bash
+sudo scripts/build-packages.sh /tmp/spirezero-repo
+sudo scripts/build-iso.sh /tmp/spirezero-repo /tmp/spirezero-work ./out
+```
+
+GitHub Actions lo hace solo en cada cambio de `iso/`, `packages/` o `scripts/`. Detalles en la
+[guía](docs/INSTALAR.md#12-construir-la-iso-tú-mismo).
 
 ## Comprobar las listas de paquetes
 

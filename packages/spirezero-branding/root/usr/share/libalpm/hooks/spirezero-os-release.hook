@@ -1,0 +1,12 @@
+# El paquete "filesystem" trae su propio os-release; este hook lo cambia por el de SpireZero.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = spirezero-branding
+
+[Action]
+Description = Aplicando la identidad de SpireZero OS (os-release)...
+When = PostTransaction
+Exec = /usr/bin/install -m644 /usr/share/spirezero/os-release /usr/lib/os-release

@@ -1,0 +1,11 @@
+_linea='[[ -r /usr/share/spirezero/bashrc.sh ]] && . /usr/share/spirezero/bashrc.sh'
+
+post_install() {
+  grep -qF "$_linea" /etc/bash.bashrc 2>/dev/null || printf '\n# SpireZero OS\n%s\n' "$_linea" >> /etc/bash.bashrc
+}
+post_upgrade() {
+  post_install
+}
+pre_remove() {
+  sed -i '/# SpireZero OS/d; /spirezero\/bashrc.sh/d' /etc/bash.bashrc
+}

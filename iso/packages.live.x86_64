@@ -1,0 +1,16 @@
+# === Solo para la ISO live y el instalador ===
+# Del repositorio local [spirezero] (construidos por scripts/build-packages.sh):
+spirezero-branding
+spirezero-settings
+spirezero-performance
+spirezero-calamares-config
+calamares
+ckbcomp
+yay-bin
+
+# Arranque de la ISO (repos oficiales):
+mkinitcpio-archiso
+syslinux
+memtest86+
+memtest86+-efi
+edk2-shell

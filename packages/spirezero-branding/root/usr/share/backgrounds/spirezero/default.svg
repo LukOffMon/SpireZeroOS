@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#14233f"/>
+      <stop offset="1" stop-color="#1d3d6e"/>
+    </linearGradient>
+    <linearGradient id="sp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#3a7bd5" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#5fd4ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#5fd4ff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#5fd4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="960" cy="480" r="520" fill="url(#glow)"/>
+  <path d="M960 170 L1080 760 L960 690 L840 760 Z" fill="url(#sp)"/>
+  <path d="M0 900 C 400 820, 700 980, 1100 900 S 1700 820, 1920 880 L1920 1080 L0 1080 Z" fill="#0b1220" opacity="0.7"/>
+  <text x="960" y="880" text-anchor="middle" font-family="Inter, sans-serif" font-size="56" font-weight="600" fill="#e8f1ff" letter-spacing="12">SPIREZERO</text>
+</svg>

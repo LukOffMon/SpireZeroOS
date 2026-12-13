@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Inicia la sesión de escritorio de SpireZero (Wayfire).
+
+# Distribución de teclado: la que eligió el instalador (o la de la consola).
+if [[ -z "${XKB_DEFAULT_LAYOUT:-}" ]]; then
+    layout="$(sed -n 's/.*XkbLayout"[[:space:]]*"\([^"]*\)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
+    variant="$(sed -n 's/.*XkbVariant"[[:space:]]*"\([^"]*\)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
+    if [[ -z "$layout" ]]; then
+        case "$(sed -n 's/^KEYMAP=//p' /etc/vconsole.conf 2>/dev/null)" in
+            la-latin1) layout=latam ;;
+            es*)       layout=es ;;
+            us*|"")    layout=us ;;
+            *)         layout=us ;;
+        esac
+    fi
+    export XKB_DEFAULT_LAYOUT="$layout"
+    [[ -n "$variant" ]] && export XKB_DEFAULT_VARIANT="$variant"
+fi
+
+# Modo compatible (nomodeset) o sin aceleración gráfica: dibujar por software.
+if grep -qw nomodeset /proc/cmdline || ! compgen -G "/dev/dri/renderD*" >/dev/null; then
+    export WLR_RENDERER=pixman
+    export WLR_NO_HARDWARE_CURSORS=1
+fi
+
+export XDG_CURRENT_DESKTOP=wayfire
+export XDG_SESSION_DESKTOP=spirezero
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME=qt6ct
+export SDL_VIDEODRIVER="wayland,x11"
+export _JAVA_AWT_WM_NONREPARENTING=1
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+exec wayfire "$@"

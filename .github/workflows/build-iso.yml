@@ -1,0 +1,84 @@
+name: Construir ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'iso/**'
+      - 'packages/**'
+      - 'scripts/build-*.sh'
+      - 'scripts/ci-build.sh'
+      - '.github/workflows/build-iso.yml'
+  pull_request:
+    paths:
+      - 'iso/**'
+      - 'packages/**'
+      - 'scripts/**'
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: Comprobar listas y configuración
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paquetes de SpireZero existen en Arch
+        run: bash scripts/check-packages.sh
+      - name: YAML del instalador
+        run: |
+          pip install --quiet pyyaml
+          python3 - <<'PY'
+          import yaml, glob, sys
+          base = 'packages/spirezero-calamares-config/root/etc/calamares/'
+          files = [base + 'settings.conf', base + 'branding/spirezero/branding.desc'] + glob.glob(base + 'modules/*.conf')
+          for f in files:
+              yaml.safe_load(open(f, encoding='utf-8'))
+              print('ok', f)
+          PY
+      - name: Sintaxis de los scripts
+        run: |
+          for f in scripts/*.sh iso/profiledef.sh iso/airootfs/root/customize_airootfs.sh \
+                   iso/airootfs/usr/local/bin/spirezero-instalar \
+                   packages/spirezero-settings/root/usr/bin/spirezero-session; do
+            bash -n "$f" && echo "ok $f"
+          done
+
+  iso:
+    name: Construir la ISO
+    needs: comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Liberar espacio en el runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker image prune --all --force
+          df -h / /mnt
+
+      - uses: actions/checkout@v4
+
+      - name: Construir en un contenedor de Arch Linux
+        run: |
+          sudo mkdir -p /mnt/build
+          sudo docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE":/src \
+            -v /mnt/build:/build \
+            archlinux:latest bash /src/scripts/ci-build.sh
+
+      - name: Tamaño de la ISO
+        run: ls -lh /mnt/build/out
+
+      - name: Subir la ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: spirezero-iso
+          path: |
+            /mnt/build/out/*.iso
+            /mnt/build/out/*.sha256
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

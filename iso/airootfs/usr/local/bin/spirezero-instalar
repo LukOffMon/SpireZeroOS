@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Abre el instalador de SpireZero (Calamares). Con --preguntar, primero pregunta.
+if [[ "${1:-}" == "--preguntar" ]]; then
+    zenity --question --title="Bienvenido a SpireZero OS" --width=420 \
+        --text="Estás usando SpireZero desde el USB.\n\n¿Quieres instalarlo en este equipo ahora?\nSi prefieres probarlo primero, puedes instalarlo luego con el icono «Instalar SpireZero OS»." \
+        --ok-label="Instalar" --cancel-label="Probar primero" || exit 0
+fi
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XDG_SESSION_TYPE,QT_QPA_PLATFORM,DISPLAY,XAUTHORITY \
+    calamares

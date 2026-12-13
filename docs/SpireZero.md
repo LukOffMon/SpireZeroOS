@@ -1,6 +1,6 @@
 # SpireZero OS — Documento maestro
 
-> **Estado:** borrador v0.4 · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
+> **Estado:** borrador v0.5 · fase 1 en curso (ver [INSTALAR.md](INSTALAR.md)) · **Fecha:** 12 de diciembre de 2026 · **Licencia del documento:** GPLv3 (como el repositorio)
 >
 > Este documento es la referencia única del proyecto: qué es SpireZero, qué incluye, cómo se
 > construye, en qué orden y qué falta por decidir. Si algo del repositorio contradice este
@@ -433,8 +433,8 @@ repositorio Git (están en `.gitignore`).
 
 | Fase | Objetivo | Entregables | Hecho cuando… |
 |---|---|---|---|
-| **0. Fundación** | Repositorio y plan | Repo, licencia, este documento, listas de paquetes verificadas | ✅ El repo existe y el documento está aprobado |
-| **1. Primera ISO** | Una ISO que arranca e instala | Perfil archiso, `spirezero-branding`, `spirezero-settings` | La ISO arranca en QEMU y en un equipo real e instala con Calamares |
+| **0. Fundación** ✅ | Repositorio y plan | Repo, licencia, este documento, listas de paquetes verificadas | El repo existe y el documento está aprobado |
+| **1. Primera ISO** 🔄 | Una ISO que arranca e instala | Perfil archiso, `spirezero-branding`, `spirezero-settings` | La ISO arranca en QEMU y en un equipo real e instala con Calamares |
 | **2. Entorno dev** | Perfiles Dev y Gamedev | Metapaquetes, perfiles de Calamares, CI que construye la ISO | Una instalación limpia compila un proyecto Rust y exporta un juego de Godot sin pasos manuales |
 | **3. SurfBar y bienvenida** | La experiencia SpireZero | `helper-linux`, `spirezero-surfbar`, `spirezero-welcome` | SurfBar arranca con la sesión y cada función de la tabla de §5.3 funciona; un usuario nuevo sube su primer commit a GitHub desde la bienvenida en menos de 10 minutos |
 | **4. Rendimiento** | Ajustes medidos | `spirezero-performance`, informe de pruebas | Cada ajuste tiene una medición antes y después |

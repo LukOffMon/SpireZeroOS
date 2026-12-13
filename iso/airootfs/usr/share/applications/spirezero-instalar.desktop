@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar SpireZero OS
+Comment=Instala SpireZero OS en este equipo
+Exec=/usr/local/bin/spirezero-instalar
+Icon=calamares
+Terminal=false
+Categories=System;

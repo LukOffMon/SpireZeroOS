@@ -1,0 +1,20 @@
+# Mantenedor: LKM'r Company
+pkgname=spirezero-settings
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Escritorio y valores por defecto de SpireZero OS (sesión Wayfire, atajos, terminal, Firefox)"
+arch=('any')
+url="https://github.com/LukOffMon/SpireZeroOS"
+license=('GPL-3.0-or-later')
+depends=('spirezero-branding' 'wayfire' 'wf-shell' 'kitty' 'fuzzel' 'mako' 'swaylock'
+         'grim' 'slurp' 'swappy' 'wl-clipboard' 'cliphist' 'playerctl' 'brightnessctl'
+         'polkit-gnome' 'xdg-desktop-portal-wlr' 'starship' 'zoxide' 'fzf' 'eza' 'bat' 'direnv')
+optdepends=('firefox: navegador por defecto' 'code: editor por defecto')
+install=spirezero-settings.install
+
+package() {
+  cp -r --no-preserve=ownership "$startdir/root/." "$pkgdir/"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+  chmod 755 "$pkgdir/usr/bin/spirezero-session"
+}
