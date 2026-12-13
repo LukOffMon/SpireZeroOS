@@ -1,7 +1,7 @@
 # Mantenedor: LKM'r Company
 pkgname=spirezero-settings
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Escritorio y valores por defecto de SpireZero OS (sesión Wayfire, atajos, terminal, Firefox)"
 arch=('any')
 url="https://github.com/LukOffMon/SpireZeroOS"
