@@ -1,0 +1,13 @@
+# Paquetes que NO van dentro de la ISO.
+# El asistente de bienvenida los ofrece después de instalar (con yay).
+# Motivo entre paréntesis: AUR, licencia no redistribuible o tamaño.
+
+claude-code              # (AUR) Claude Code CLI
+github-desktop-bin       # (AUR)
+unityhub                 # (AUR, licencia propietaria)
+aseprite                 # (AUR, licencia propietaria) — la alternativa libre libresprite ya va en la ISO
+bruno-bin                # (AUR) cliente de APIs
+dbeaver                  # (repo extra, pesado: se ofrece aparte)
+tracy                    # (AUR) perfilador de rendimiento para juegos
+butler                   # (AUR) subir juegos a itch.io
+# Unreal Engine: descarga manual desde Epic (licencia propietaria)

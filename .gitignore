@@ -1,0 +1,23 @@
+# Imágenes y salidas de compilación
+*.iso
+*.img
+*.sfs
+iso/out/
+iso/work/
+work/
+out/
+
+# Paquetes compilados
+packages/**/pkg/
+packages/**/src/
+*.pkg.tar.*
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Ajustes locales de Claude Code
+.claude/settings.local.json

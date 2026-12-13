@@ -1,0 +1,79 @@
+# === Paquetes que SpireZero añade sobre la base (packages.base.x86_64) ===
+# Solo repositorios oficiales de Arch (core / extra / multilib).
+# Lo que viene del AUR o es muy pesado va en packages/aur-postinstall.txt
+# y se instala desde el asistente de bienvenida, no en la ISO.
+
+# --- GitHub ---
+github-cli
+
+# --- Editores ---
+code
+neovim
+zed
+
+# --- Lenguajes y compilación ---
+nodejs
+npm
+pnpm
+python-pip
+uv
+rustup
+go
+jdk-openjdk
+clang
+lld
+lldb
+cmake
+ninja
+meson
+dotnet-sdk
+ccache
+mold
+
+# --- Contenedores y VMs ---
+docker
+docker-compose
+docker-buildx
+podman
+qemu-full
+virt-manager
+libvirt
+dnsmasq
+
+# --- Bases de datos ---
+postgresql
+sqlite
+
+# --- Terminal ---
+ripgrep
+fd
+fzf
+bat
+eza
+zoxide
+lazygit
+tmux
+starship
+direnv
+httpie
+
+# --- Desarrollo de videojuegos ---
+godot
+blender
+krita
+gimp
+inkscape
+audacity
+lmms
+sdl3
+glfw
+raylib
+vulkan-headers
+vulkan-validation-layers
+vulkan-tools
+libresprite
+renderdoc
+
+# --- Rendimiento ---
+ananicy-cpp
+irqbalance
